@@ -1,4 +1,5 @@
 `timescale 1ns / 1ps
+`default_nettype none
 
 module debounce_edge_detect #(
     parameter int unsigned CLK_FREQ_HZ    = 50_000_000,
@@ -69,3 +70,5 @@ module debounce_edge_detect #(
     assign edge_fall      = ~end_stab & ~target_state;
 
 endmodule
+
+`resetall
