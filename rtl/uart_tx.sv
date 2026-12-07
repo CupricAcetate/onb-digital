@@ -24,13 +24,15 @@ module uart_tx #(
     // 3. Transmit data bits in 8N1 format (LSB first).
     // 4. Manage the tx_ready flag to support back-to-back continuous transmission.
     
-    // formula for prescaler period
+    // formula of prescaler period
     `define CLKS_PER_BIT (CLK_FREQ_HZ + BAUD_RATE/2) / BAUD_RATE
     
     // declaration of prescaler's register
     reg [$clog2(`CLKS_PER_BIT)-1:0] presc = 0;
     
     // prescaler
+    // if equal to CLKS_PER_BIT or rst_n strobed, it's reset to 0, otherwise incremented
+    // also, held in 1 if module is inactive to ensure equal bit times
     always_ff @(posedge clk) begin
     	presc <= tx_valid ? 1 : ((rst_n && presc!=`CLKS_PER_BIT) ? presc + 1 : 0);
     end
@@ -63,7 +65,7 @@ module uart_tx #(
     // shift register
     reg [7:0] dataReg = 8'b0;
     
-    // every prescaler period bits are being shifted
+    // every prescaler period, bits are being shifted
     always_ff @(posedge clk) begin
     	// when state machine exits state 8, data is effectively latched
     	if(state == 4'd8) dataReg <= tx_data;
