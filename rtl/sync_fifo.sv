@@ -35,7 +35,7 @@ module sync_fifo #(
     // 6. Handle simultaneous read and write.
     
     /* general outline
-    	write pointer is changed by strobing wr_en
+    	write pointer is incremented by strobing wr_en (if FIFO isn't full)
     	there is no read poiner implemented using register
     	occupancy register tracks count of elements in FIFO, and is both changed by wr_en and rd_en
     	current read pointer is calculated from write pointer and occupancy
@@ -56,7 +56,7 @@ module sync_fifo #(
     	
     	// occupancy should ascend if not full
     	// occupancy should descend only if FIFO is not empty
-    	// it stays the same if both writing and reading or neither of two strobes activated
+    	// it stays the same if both writing and reading or neither of two strobes are activated
     	casex({wr_en, full, rd_en, empty})
     		4'b100x: occupancy <= occupancy + 1;
     		4'b0x10: occupancy <= occupancy - 1;
@@ -73,7 +73,7 @@ module sync_fifo #(
 	assign rd_ptr = wr_ptr - occupancy;
 	
 	always_ff @(posedge clk) begin
-		// put data into memory
+		// put data into the memory
 		if(wr_en && ~full) mem[wr_ptr] <= wr_data;
 	end
 	
