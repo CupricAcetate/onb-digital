@@ -23,7 +23,7 @@ module debounce_edge_detect #(
     reg sig_del = 1'b0;
     reg sig_sync = 1'b0;
 
-    always @(posedge clk) begin
+    always_ff @(posedge clk) begin
         // synchronizer may be reset
         sig_del <= sig_in & rst_n;
         sig_sync <= sig_del & rst_n;
@@ -32,7 +32,7 @@ module debounce_edge_detect #(
     // calculate wait interval
     `define CYCLES (CLK_FREQ_HZ * STABLE_TIME_MS) / 1000
     
-    // stability counter
+    // define stability interval counter
     reg [$clog2(`CYCLES):0] stab = 0;
     
     // register storing state the input and later output signal is changing to
@@ -41,7 +41,7 @@ module debounce_edge_detect #(
     // check if interval elapsed
     wire end_stab = stab < `CYCLES;
     
-    always @(posedge clk) begin
+    always_ff @(posedge clk) begin
 
         // if input changed state and signal is stable
         if(target_state != sig_sync && stab == 0) begin
@@ -64,9 +64,7 @@ module debounce_edge_detect #(
         if(~rst_n) target_state <= 1'b0;
     end
     
-    //assign sig_debounced = target_state;
-
-    //assign sig_debounced = 1'b0;
+    // generate flags
     assign edge_rise      = ~end_stab & target_state;
     assign edge_fall      = ~end_stab & ~target_state;
 
